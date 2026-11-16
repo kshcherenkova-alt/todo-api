@@ -1,6 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { User } = require("../models");
+const User = require("../models/User");
 
 const register = async (req, res, next) => {
   try {
@@ -18,7 +18,7 @@ const register = async (req, res, next) => {
       });
     }
 
-    const existing = await User.findOne({ where: { email } });
+    const existing = await User.findOne({ email });
     if (existing) {
       return res.status(409).json({
         error: "Пользователь с таким email уже существует",
@@ -48,7 +48,7 @@ const login = async (req, res, next) => {
       });
     }
 
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
         error: "Неверный email или пароль",
@@ -64,7 +64,7 @@ const login = async (req, res, next) => {
 
     const token = jwt.sign(
       {
-        id: user.id,
+        id: user._id,
         email: user.email,
         role: user.role,
       },
@@ -84,7 +84,7 @@ const login = async (req, res, next) => {
 
 const getProfile = async (req, res, next) => {
   try {
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findById(req.user.id);
 
     if (!user) {
       return res.status(404).json({
@@ -120,7 +120,7 @@ const changePassword = async (req, res, next) => {
       });
     }
 
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(404).json({
         error: "Пользователь не найден",
@@ -136,7 +136,8 @@ const changePassword = async (req, res, next) => {
 
     const newHash = await bcrypt.hash(newPassword, 10);
 
-    await user.update({ passwordHash: newHash });
+    user.passwordHash = newHash;
+    await user.save();
 
     res.status(200).json({
       message: "Пароль успешно изменён",

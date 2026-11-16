@@ -10,5 +10,8 @@ router.get("/:id", taskController.getTaskById);
 router.post("/", taskController.createTask);
 router.put("/:id", taskController.updateTask);
 router.delete("/:id", taskController.deleteTask);
+router.post("/:id/subtasks", taskController.addSubtask);
+router.patch("/:id/subtasks/:subId", taskController.updateSubtask);
+router.delete("/:id/subtasks/:subId", taskController.deleteSubtask);
 
 module.exports = router;

@@ -1,43 +1,18 @@
-"use strict";
-const { Model } = require("sequelize");
+const mongoose = require("mongoose");
 
-module.exports = (sequelize, DataTypes) => {
-  class User extends Model {
-    static associate(models) {}
+const userSchema = new mongoose.Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true },
+    passwordHash: { type: String, required: true },
+    role: { type: String, default: "user" },
+  },
+  { timestamps: true },
+);
 
-    toJSON() {
-      const values = { ...this.get() };
-      delete values.passwordHash;
-      return values;
-    }
-  }
-
-  User.init(
-    {
-      email: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true,
-        validate: {
-          isEmail: true,
-        },
-      },
-      passwordHash: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      role: {
-        type: DataTypes.STRING,
-        defaultValue: "user",
-      },
-    },
-    {
-      sequelize,
-      modelName: "User",
-      tableName: "Users",
-      timestamps: true,
-    },
-  );
-
-  return User;
+userSchema.methods.toJSON = function () {
+  const obj = this.toObject();
+  delete obj.passwordHash;
+  return obj;
 };
+
+module.exports = mongoose.model("User", userSchema);

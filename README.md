@@ -1,22 +1,27 @@
-# todo-api — Лабораторная работа №5 (React + Express + PostgreSQL + JWT)
+# todo-api — Лабораторная работа №6 (Express + MongoDB + Mongoose + JWT)
+
+Ветка репозитория: `26`. Серверная часть из лабораторной №5 переписана с Sequelize/PostgreSQL на Mongoose/MongoDB.
 
 ## Запуск
 
-### 1. Сервер (папка проекта)
+### 1. Сервер (корень проекта)
 ```
 npm install
 ```
-Создайте `.env` рядом с `server.js`:
+Создайте файл `.env` рядом с `server.js` (образец — `.env.example`):
 ```
+MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/todo_db?retryWrites=true&w=majority
 JWT_SECRET=любая_длинная_строка
 JWT_EXPIRES_IN=1h
 ```
-Убедитесь, что PostgreSQL запущен и есть база `todo_db` (настройки в `config/config.json`), затем:
+Строку подключения можно получить в MongoDB Atlas (Connect → Drivers). Для локальной MongoDB:
+`MONGO_URI=mongodb://127.0.0.1:27017/todo_db`.
+
+Запуск:
 ```
-npx sequelize-cli db:migrate
 npm run dev
 ```
-Сервер: http://localhost:3000, API: http://localhost:3000/api
+Сервер: http://localhost:3000, API: http://localhost:3000/api. В консоли должно появиться `MongoDB connected`.
 
 ### 2. Клиент (папка `todo-react`)
 Создайте `todo-react/.env`:
@@ -30,8 +35,23 @@ npm run dev
 ```
 Откройте адрес, который напечатает Vite (обычно http://localhost:5173), зарегистрируйтесь и войдите.
 
-## Что реализовано
-- GET / POST / PUT / DELETE задач через axios (`src/api.js`), JWT подставляется interceptor-ом
-- состояния загрузки (спиннер) и ошибки (кнопка «Повторить»)
-- оптимистичное добавление, удаление, редактирование и переключение с откатом при ошибке
-- улучшение: серверный поиск `GET /api/tasks?search=...` с debounce 500 мс и отменой запроса (AbortController)
+## Модели (Mongoose)
+- `User` — `email` (unique), `passwordHash`, `role`, `timestamps`.
+- `Task` — `title`, `description`, `completed`, `priority`, `projectId`, массив строк `tags`, массив вложенных документов `subtasks` (`title`, `done`), `timestamps`.
+
+## API (все маршруты `/api/tasks` требуют заголовок `Authorization: Bearer <token>`)
+
+| Метод | URL | Описание |
+|---|---|---|
+| POST | /api/auth/register | регистрация |
+| POST | /api/auth/login | вход, возвращает JWT |
+| GET | /api/auth/profile | профиль |
+| POST | /api/auth/change-password | смена пароля |
+| GET | /api/tasks | список задач (`?search=` — поиск по названию) |
+| GET | /api/tasks/:id | задача по id |
+| POST | /api/tasks | создать задачу |
+| PUT | /api/tasks/:id | обновить задачу (`findByIdAndUpdate`) |
+| DELETE | /api/tasks/:id | удалить задачу, возвращает удалённый документ |
+| POST | /api/tasks/:id/subtasks | добавить подзадачу (`$push`) |
+| PATCH | /api/tasks/:id/subtasks/:subId | изменить подзадачу, `{ "done": true }` (`$set` + позиционный оператор `$`) |
+| DELETE | /api/tasks/:id/subtasks/:subId | удалить подзадачу (`$pull`) |

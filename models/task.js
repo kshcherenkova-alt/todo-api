@@ -1,32 +1,21 @@
-"use strict";
-const { Model } = require("sequelize");
+const mongoose = require("mongoose");
 
-module.exports = (sequelize, DataTypes) => {
-  class Task extends Model {
-    static associate(models) {}
-  }
-
-  Task.init(
-    {
-      title: {
-        type: DataTypes.STRING,
-        allowNull: false,
+const taskSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true },
+    description: String,
+    completed: { type: Boolean, default: false },
+    priority: { type: Number, default: 1 },
+    projectId: Number,
+    tags: [String],
+    subtasks: [
+      {
+        title: { type: String, required: true },
+        done: { type: Boolean, default: false },
       },
-      description: DataTypes.STRING,
-      completed: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: false,
-      },
-      projectId: DataTypes.INTEGER,
-      priority: { type: DataTypes.INTEGER, defaultValue: 1 },
-    },
-    {
-      sequelize,
-      modelName: "Task",
-      tableName: "Tasks",
-      timestamps: true,
-    },
-  );
-
-  return Task;
-};
+    ],
+  },
+  { timestamps: true },
+);
+taskSchema.set("toJSON", { virtuals: true });
+module.exports = mongoose.model("Task", taskSchema);

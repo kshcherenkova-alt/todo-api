@@ -11,19 +11,17 @@ function App() {
   const [filter, setFilter] = useState("all");
   const [editingTask, setEditingTask] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // ошибка загрузки (экран с «Повторить»)
-  const [notice, setNotice] = useState(null); // уведомление об ошибке операции
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
 
-  // Выход при истёкшем токене
   useEffect(() => {
     const onExpired = () => setAuthed(false);
     window.addEventListener("auth-expired", onExpired);
     return () => window.removeEventListener("auth-expired", onExpired);
   }, []);
 
-  // Debounce ввода поиска (500 мс)
   useEffect(() => {
     const t = setTimeout(() => setDebounced(search), 500);
     return () => clearTimeout(t);
@@ -31,7 +29,6 @@ function App() {
 
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Загрузка с сервера (поиск выполняется на сервере) + отмена запроса
   useEffect(() => {
     if (!authed) return;
     const controller = new AbortController();
@@ -44,7 +41,9 @@ function App() {
       } catch (err) {
         if (err.name === "CanceledError" || err.code === "ERR_CANCELED") return;
         if (err.response?.status === 401) return;
-        setError("Не удалось загрузить задачи. Проверьте соединение с сервером.");
+        setError(
+          "Не удалось загрузить задачи. Проверьте соединение с сервером.",
+        );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -88,7 +87,9 @@ function App() {
 
   const handleUpdate = async (updatedTask) => {
     const old = tasks.find((t) => t.id === updatedTask.id);
-    setTasks((prev) => prev.map((t) => (t.id === updatedTask.id ? updatedTask : t)));
+    setTasks((prev) =>
+      prev.map((t) => (t.id === updatedTask.id ? updatedTask : t)),
+    );
     setEditingTask(null);
     try {
       await updateTask(updatedTask.id, updatedTask);
@@ -133,9 +134,7 @@ function App() {
         <div>
           <h1 className="brand">Задачи</h1>
           <p className="sub">
-            {total === 0
-              ? "Список пуст"
-              : `Выполнено ${done} из ${total}`}
+            {total === 0 ? "Список пуст" : `Выполнено ${done} из ${total}`}
           </p>
         </div>
 
@@ -173,7 +172,16 @@ function App() {
 
         <main className="main">
           <div className="search">
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <circle cx="9" cy="9" r="5.5" />
               <path d="M13.5 13.5L17 17" />
             </svg>

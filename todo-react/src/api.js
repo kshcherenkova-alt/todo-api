@@ -4,7 +4,6 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
 
-// Перехватчик: добавляет токен к каждому запросу
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
@@ -13,7 +12,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// При 401 удаляем токен и просим войти заново
 api.interceptors.response.use(
   (res) => res,
   (err) => {

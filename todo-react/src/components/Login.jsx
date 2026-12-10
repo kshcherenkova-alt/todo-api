@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { login, register } from "../api";
+import { Icon } from "./Icon";
 
 export function Login({ onSuccess }) {
   const [email, setEmail] = useState("");
@@ -21,7 +22,7 @@ export function Login({ onSuccess }) {
       setError(
         err.response?.data?.error ||
           (err.request
-            ? "Сервер не отвечает. Проверьте, что он запущен на порту 3000."
+            ? "Сервер не отвечает. Попробуй ещё раз."
             : "Не удалось выполнить вход"),
       );
     } finally {
@@ -32,7 +33,7 @@ export function Login({ onSuccess }) {
   return (
     <main className="auth">
       <form onSubmit={handleSubmit} className="auth-card">
-        <h1 className="brand">Задачи</h1>
+        <h1 className="wordmark"><span><Icon name="logo" size={22} /></span>Планер</h1>
         <p className="auth-lead">
           {isRegister
             ? "Создайте аккаунт, чтобы хранить задачи на сервере."
@@ -69,12 +70,12 @@ export function Login({ onSuccess }) {
           </p>
         )}
 
-        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+        <button type="submit" className="button primary" disabled={busy}>
           {busy ? "Подождите…" : isRegister ? "Создать аккаунт" : "Войти"}
         </button>
         <button
           type="button"
-          className="btn btn-ghost btn-block"
+          className="button secondary"
           onClick={() => {
             setIsRegister(!isRegister);
             setError(null);

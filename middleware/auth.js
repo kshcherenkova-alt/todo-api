@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 
 const authMiddleware = (req, res, next) => {
   try {
@@ -16,6 +17,9 @@ const authMiddleware = (req, res, next) => {
     const token = parts[1];
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!mongoose.isObjectIdOrHexString(decoded.id)) {
+      return res.status(401).json({ error: "Неверный токен" });
+    }
 
     req.user = decoded;
 

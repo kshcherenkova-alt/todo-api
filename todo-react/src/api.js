@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "/api",
 });
 
 api.interceptors.request.use((config) => {
@@ -33,3 +33,11 @@ export const fetchTasks = (search = "", signal) =>
 export const addTask = (task) => api.post("/tasks", task);
 export const updateTask = (id, updated) => api.put(`/tasks/${id}`, updated);
 export const deleteTask = (id) => api.delete(`/tasks/${id}`);
+export const addSubtask = (id, title) => api.post(`/tasks/${id}/subtasks`, { title });
+export const updateSubtask = (id, subId, done) => api.patch(`/tasks/${id}/subtasks/${subId}`, { done });
+export const deleteSubtask = (id, subId) => api.delete(`/tasks/${id}/subtasks/${subId}`);
+export const fetchCatalog = (kind, signal) => api.get(`/${kind}`, { signal });
+export const saveCatalogItem = (kind, id, name) => id
+  ? api.patch(`/${kind}/${id}`, { name })
+  : api.post(`/${kind}`, { name });
+export const deleteCatalogItem = (kind, id) => api.delete(`/${kind}/${id}`);

@@ -1,0 +1,35 @@
+name: todo-coursework
+
+services:
+  db:
+    image: mongo:7
+    volumes:
+      - planner_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    build: .
+    environment:
+      PORT: "5000"
+      MONGO_URI: mongodb://db:27017/todo_coursework
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-1h}"
+      CLIENT_ORIGIN: "http://localhost:${FRONTEND_PORT:-8080}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./todo-react
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  planner_data:
